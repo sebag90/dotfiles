@@ -109,6 +109,7 @@ These are some of my preferences regarding tools or programming languages.
 - Podman over Docker
 - Quadlet files over docker compose
 - Multistaging with clear separation of the environment and data stages. Final stage should be as minimal as possible.
+- `static-web-server` (`docker.io/joseluisq/static-web-server:2`) for serving static files / frontends in containers (typically behind Traefik).
 
 ## Python
 

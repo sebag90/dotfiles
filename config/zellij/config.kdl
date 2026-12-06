@@ -163,6 +163,7 @@ keybinds clear-defaults=true {
         bind "Alt o" { MoveTab "right"; }
         bind "Alt p" { TogglePaneInGroup; }
         bind "Alt Shift p" { ToggleGroupMarking; }
+        bind "Ctrl Shift t" { NewTab; }
         bind "Ctrl q" { Quit; }
     }
     shared_except "locked" "move" {

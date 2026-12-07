@@ -26,5 +26,11 @@ Alternative: if chsh does not work: `sudo lchsh $(whoami)`
 ## gnome 3rd mouse click
 `gsettings set org.gnome.desktop.interface gtk-enable-primary-paste true`
 
+## Jabra Engage 55 mic too quiet
+The headset mic gain (Jabra Link 400 dongle) defaults very low and the GNOME input slider doesn't control it (it only changes software volume).
+* set hardware mic gain to max (0-8): `amixer -c "$(awk '/Jabra/{print $1; exit}' /proc/asound/cards)" cset name='Microphone Capture Volume' 8`
+* persist across reboots: `sudo alsactl store`
+* adjust interactively: `alsamixer`, F6 to select the Jabra card, F4 for capture
+
 # using stow
 run: `stow --no-folding -t $HOME/.config/ config` to create system links to config files

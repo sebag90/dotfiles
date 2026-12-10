@@ -8,7 +8,7 @@
 # end
 # Only in interactive shells with a terminal.
 # ponytail: SSH_TTY is set by sshd whenever a pty is allocated
-if not set -q ZELLIJ; and not set -q SSH_TTY; and status is-interactive; and isatty stdin
+if not set -q ZELLIJ; and not set -q SSH_TTY; and not set -q PAGURO_SHELL; and status is-interactive; and isatty stdin
     if test "$ZELLIJ_AUTO_ATTACH" = "true"
         zellij attach -c
     else

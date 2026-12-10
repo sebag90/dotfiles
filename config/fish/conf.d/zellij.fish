@@ -7,7 +7,8 @@
 #     eval (zellij setup --generate-auto-start fish | string collect)
 # end
 # Only in interactive shells with a terminal.
-if not set -q ZELLIJ; and status is-interactive; and isatty stdin
+# ponytail: SSH_TTY is set by sshd whenever a pty is allocated
+if not set -q ZELLIJ; and not set -q SSH_TTY; and status is-interactive; and isatty stdin
     if test "$ZELLIJ_AUTO_ATTACH" = "true"
         zellij attach -c
     else

@@ -23,7 +23,6 @@ If `just` is run without arguments, it should default to `just --list`.
 Do not overdue with the just commands, only the ones that are truly needed or requested.
 Justfiles should always include a `just up` and `just down` commands to start and stop the project locally.
 
-
 ## Podman
 
 Whenever possible, I want to use tools, or launch a demo server directly from podman like this command:
@@ -50,6 +49,7 @@ backend:
 
 This way I do not have to worry about UV creating virtual environment in my host machine or server not stopping and blocking ports.
 Everything is run in isolation inside a container, everything can be stopped with podman.
+Make sure to add groups to the justfile: [group('stack')].
 
 ## Containerfile
 
@@ -98,6 +98,52 @@ ARG WORKDIR
 WORKDIR $WORKDIR
 COPY demo ./demo
 CMD ["uvicorn", "web:app", "--app-dir", "demo", "--host", "0.0.0.0", "--port", "8080"]
+```
+
+# Dev Stack
+
+If a development stack is needed (databases, S3 buckets, lgtm stack and so on) create a kube file:
+
+```
+apiVersion: v1
+kind: Pod
+metadata:
+ name: devstack
+spec:
+ containers:
+   - name: postgres
+     image: docker.io/library/postgres:17
+     env:
+       - { name: POSTGRES_USER,     value: dev }
+       - { name: POSTGRES_PASSWORD, value: dev }
+       - { name: POSTGRES_DB,       value: app }
+     ports:
+       - { containerPort: 5432, hostPort: 5432, hostIP: 127.0.0.1 }
+     volumeMounts:
+       - { name: pgdata, mountPath: /var/lib/postgresql/data }
+
+   - name: lgtm
+     image: docker.io/grafana/otel-lgtm:latest     # Grafana + Loki + Tempo + Mimir + OTel collector in one image
+     ports:
+       - { containerPort: 3000, hostPort: 3000, hostIP: 127.0.0.1 }  # Grafana UI
+       - { containerPort: 4317, hostPort: 4317, hostIP: 127.0.0.1 }  # OTLP gRPC
+       - { containerPort: 4318, hostPort: 4318, hostIP: 127.0.0.1 }  # OTLP HTTP
+     volumeMounts:
+       - { name: lgtmdata, mountPath: /data }
+
+ volumes:
+   - name: pgdata
+     persistentVolumeClaim: { claimName: devstack-pgdata }    # becomes a Podman named volume
+   - name: lgtmdata
+     persistentVolumeClaim: { claimName: devstack-lgtmdata }
+```
+
+That will be controlled by just commands like
+
+```
+[group('stack')]
+stack-up:
+    podman kube play --replace dev-stack.yaml
 ```
 
 # Preferences
